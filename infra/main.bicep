@@ -1,5 +1,5 @@
 
-targetScope = 'subscription'
+targetScope = 'resourceGroup'
 
 @description('Deployment environment')
 @allowed([
@@ -26,15 +26,8 @@ var commonTags = {
   CostCentre: 'Learning'
 }
 
-resource networkRg 'Microsoft.Resources/resourceGroups@2024-03-01' = {
-  name: 'rg-alz-${environment}-network-weu-001'
-  location: location
-  tags: commonTags
-}
-
 module networking './modules/networking.bicep' = {
   name: 'networking-${environment}'
-  scope: networkRg
   params: {
     environment: environment
     location: location
@@ -45,7 +38,6 @@ module networking './modules/networking.bicep' = {
   }
 }
 
-output resourceGroupName string = networkRg.name
 output virtualNetworkName string = networking.outputs.virtualNetworkName
 output managementNsgName string = networking.outputs.managementNsgName
 output workloadNsgName string = networking.outputs.workloadNsgName
