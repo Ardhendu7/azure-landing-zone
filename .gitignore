@@ -5,3 +5,6 @@
 .azure/
 *.log
 *.local.json
+# Generated Bicep ARM templates
+infra/*.json
+infra/modules/*.json

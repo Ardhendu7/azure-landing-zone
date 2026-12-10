@@ -1,0 +1,43 @@
+
+name: Azure Landing Zone - PR Validation
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'infra/**'
+      - '.github/workflows/**'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate Bicep Templates
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Bicep
+        run: az bicep install
+
+      - name: Compile Main Bicep Template
+        run: az bicep build --file infra/main.bicep
+
+      - name: Compile Networking Module
+        run: az bicep build --file infra/modules/networking.bicep
+
+      - name: Compile Policy Module
+        run: az bicep build --file infra/modules/policy-assignments.bicep
+
+      - name: Validate Parameter File
+        run: az bicep build-params --file infra/main.bicepparam
