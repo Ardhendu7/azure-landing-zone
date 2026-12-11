@@ -6,6 +6,7 @@ param location string
 param addressSpace string
 param managementSubnetPrefix string
 param workloadSubnetPrefix string
+param identitySubnetPrefix string
 param tags object
 
 // Common inbound and outbound security rules
@@ -58,6 +59,15 @@ resource workloadNsg 'Microsoft.Network/networkSecurityGroups@2024-05-01' = {
   }
 }
 
+resource identityNsg 'Microsoft.Network/networkSecurityGroups@2024-05-01' = {
+  name: 'nsg-alz-${environment}-identity-weu-001'
+  location: location
+  tags: tags
+  properties: {
+    securityRules: baselineRules
+  }
+}
+
 // Virtual network
 resource vnet 'Microsoft.Network/virtualNetworks@2024-05-01' = {
   name: 'vnet-alz-${environment}-weu-001'
@@ -88,10 +98,21 @@ resource vnet 'Microsoft.Network/virtualNetworks@2024-05-01' = {
           }
         }
       }
+      {
+        name: 'snet-identity'
+        properties: {
+          addressPrefix: identitySubnetPrefix
+          networkSecurityGroup: {
+            id: identityNsg.id
+          }
+        }
+      }
     ]
   }
 }
 
+
 output virtualNetworkName string = vnet.name
 output managementNsgName string = managementNsg.name
 output workloadNsgName string = workloadNsg.name
+output identityNsgName string = identityNsg.name

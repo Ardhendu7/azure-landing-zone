@@ -19,6 +19,9 @@ param managementSubnetPrefix string = '10.20.1.0/24'
 @description('Workload subnet prefix')
 param workloadSubnetPrefix string = '10.20.2.0/24'
 
+@description('Identity lab subnet prefix')
+param identitySubnetPrefix string = '10.20.3.0/24'
+
 var commonTags = {
   Environment: environment
   Project: 'AzureLandingZone'
@@ -34,6 +37,7 @@ module networking './modules/networking.bicep' = {
     addressSpace: addressSpace
     managementSubnetPrefix: managementSubnetPrefix
     workloadSubnetPrefix: workloadSubnetPrefix
+    identitySubnetPrefix: identitySubnetPrefix
     tags: commonTags
   }
 }
