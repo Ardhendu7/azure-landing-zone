@@ -22,6 +22,9 @@ param workloadSubnetPrefix string = '10.20.2.0/24'
 @description('Identity lab subnet prefix')
 param identitySubnetPrefix string = '10.20.3.0/24'
 
+@description('Globally unique Azure Key Vault name')
+param keyVaultName string
+
 var commonTags = {
   Environment: environment
   Project: 'AzureLandingZone'
@@ -42,6 +45,18 @@ module networking './modules/networking.bicep' = {
   }
 }
 
+module keyVault './modules/key-vault.bicep' = {
+  name: 'key-vault-${environment}'
+  params: {
+    keyVaultName: keyVaultName
+    location: location
+    tags: commonTags
+  }
+}
+
+
 output virtualNetworkName string = networking.outputs.virtualNetworkName
 output managementNsgName string = networking.outputs.managementNsgName
 output workloadNsgName string = networking.outputs.workloadNsgName
+output identityNsgName string = networking.outputs.identityNsgName
+output keyVaultName string = keyVault.outputs.keyVaultName
